@@ -1902,14 +1902,14 @@ button:not(:disabled):active{transform:scale(.96)}
    * 源码只放邀请码的 SHA256 摘要不放明文；用户重生成后明文存本机 localStorage，
    * 且绝不写入云端（避免被其他身份读到）。 */
   var AUTH_INVITE_SALT = 'richangji-invite-v1';
-  var AUTH_INVITE_HASH = 'YOUR_INVITE_HASH_HERE';
+  var AUTH_INVITE_HASH = '08fa10c2d95af07b9c07b703bec6593f403f84b92944b262e871db3531691220';
   var AUTH_INVITE_STORE_KEY = 'richangji-invite-code-v1';
   /* ===== v64 邀请码管理（设置面板） =====
    * 内置码明文随源码发布：页面 JS 对访问者本就完全可读，存哈希并不构成安全边界
    * （校验函数本身就在同一份源码里）。真正的私密性来自「自行重新生成」——
    * 自定义码只写本机 localStorage，绝不进云端，也就不会被其他身份读到。
    * 另外：任何查看/修改都先校验本机访问密码，避免他人在自己设备上顺手改码。 */
-  var AUTH_INVITE_DEFAULT = 'YOUR_INVITE_CODE_HERE';
+  var AUTH_INVITE_DEFAULT = 'RJ-4DSN-T9YX';
   var AUTH_INVITE_OWNER_KEY = 'richangji-invite-owner-v1';
   function authInviteCurrentCode(){
     var c = authStoredInviteCode();
