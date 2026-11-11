@@ -632,6 +632,11 @@ body.auth-locked .app-shell,.auth-locked .mobile-nav,.auth-locked .lang-switch{d
     .mood-calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:6px}
     .mood-calendar .cal-weekday{text-align:center;font-size:11px;color:var(--muted);padding:4px 0}
     .mood-calendar .cal-cell{aspect-ratio:1;min-height:44px;border-radius:11px;border:1px solid var(--line);background:#f4f6f8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:default}
+    /* v196s8：日历上的经期日标记（淡红底+红字日期） */
+    .mood-calendar .cal-cell.is-period{background:#fbe5ec;border-color:#eec3cf}
+    .mood-calendar .cal-cell.is-period .day-num{color:#b0524a;font-weight:600}
+    /* v196s9：热力图回看导航 */
+    .heat-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
     .mood-calendar .cal-cell .day-num{font-size:11px;color:var(--muted);font-weight:600}
     .mood-calendar .cal-cell.has-mood{cursor:pointer;border-color:#c8ccd2}
     .mood-calendar .cal-cell.has-mood:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(43,48,56,.1)}
@@ -856,7 +861,7 @@ body.auth-locked .app-shell,.auth-locked .mobile-nav,.auth-locked .lang-switch{d
 .recap-grid{columns:2;column-gap:30px}
 /* v196q：三个小 stat 卡删除后，今日小结占满整行避免网格空洞 */
 #recapPanel{grid-column:1/-1}
-#travelUpcoming,#nextUpPanel{grid-column:1/-1}
+#travelUpcoming,#nextUpPanel,#periodUpPanel{grid-column:1/-1}
 #dashTasksCard{grid-column:1/-1}
 .recap-sec{margin-bottom:10px;break-inside:avoid;-webkit-column-break-inside:avoid}
 .recap-more{display:inline-block;background:none;border:none;padding:0;margin:4px 0 0;font-size:12px;color:var(--muted);cursor:pointer;text-decoration:underline;font-family:inherit}
@@ -1171,6 +1176,13 @@ body{font-variant-numeric:tabular-nums}
   html[data-skin="cute"] .pg-stage.current{background:#dcead9}
   html[data-skin="cute"] .pg-cell{border:1.5px solid #2c2c2a;border-radius:10px;background:#fffdf8}
   html[data-skin="cute"] .pg-cell.rest{background:#f1ede4;color:#a09a8d}
+  /* v196s11：补 lv 等级色——上面 .pg-cell 米色底优先级 (0,2,1) 高于 .pg-cell.lvN (0,2,0)，
+     会把等级底色全部盖掉，lv4 白字落在米色底上不可见 */
+  html[data-skin="cute"] .pg-cell.lv1{background:#eaf4ec}
+  html[data-skin="cute"] .pg-cell.lv2{background:#d2ebdd}
+  html[data-skin="cute"] .pg-cell.lv3{background:#b4e0ca}
+  html[data-skin="cute"] .pg-cell.lv4{background:#9fd6c0;color:#2c2c2a}
+  html[data-skin="cute"] .pg-cell.lv4 b{color:#2c2c2a}
   html[data-skin="cute"] .pg-rest-empty{border:2px dashed #2c2c2a;background:#fffdf8;border-radius:14px}
   html[data-skin="cute"] .good-card{border:2px solid #2c2c2a;border-radius:16px;background:#fffdf8}
   html[data-skin="cute"] .good-icon{border:1.5px solid #2c2c2a;border-radius:10px;background:#fac775;color:#2c2c2a}
@@ -1223,8 +1235,8 @@ body{font-variant-numeric:tabular-nums}
   html[data-skin="cute"] #wrSearch{height:42px;padding:0 14px;border:2px solid #2c2c2a;border-radius:999px;background:#fffdf8;margin:0 0 10px;box-sizing:border-box;color:#2c2c2a}
   html[data-skin="cute"] #wrSearch::placeholder{color:#b4b2a9}
   html[data-skin="cute"] .heat-cell{background:transparent;border:1.5px dashed #d8d1c0;border-radius:6px;box-sizing:border-box}
-  html[data-skin="cute"] .heat-cell.partial{background:#b7c8b8;border:1.5px solid #b7c8b8}
-  html[data-skin="cute"] .heat-cell.done{background:#6f8c72;border:1.5px solid #6f8c72}
+  html[data-skin="cute"] .heat-cell.partial{background:#f4c0d1;border:1.5px solid #eaa9bf}
+  html[data-skin="cute"] .heat-cell.done{background:#9fd6c0;border:1.5px solid #6fa387}
   html[data-skin="cute"] .heatmap-name,html[data-skin="cute"] .heatmap-header span:first-child{background:#fffdf8}
   /* v195g：习惯卡底部行允许换行，防止 + 按钮被裁切 */
   html[data-skin="cute"] .habit-action{flex-wrap:wrap;row-gap:6px}
@@ -1346,6 +1358,12 @@ body{font-variant-numeric:tabular-nums}
   .arc-month>summary span{color:var(--muted);font-size:10px}
   .arc-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 13px;border-top:1px solid #e3e6ea;font-size:12px;background:#fff}
   .repeat-acts{display:flex;gap:6px;flex:0 0 auto}
+  /* v196s6：窄屏重复日程卡——标题不再被按钮挤成省略号，标题整行、按钮换行 */
+  @media (max-width:560px){
+    .repeat-row{flex-wrap:wrap}
+    .repeat-main{flex:1 1 100%}
+    .repeat-acts{flex-wrap:wrap}
+  }
   /* ===== v196r：记账备注历史下拉 + 固定支出入账按钮 + 库存不足提醒样式 ===== */
   .note-wrap{position:relative}
   .note-suggest{position:absolute;left:0;right:0;top:100%;margin-top:4px;background:#fff;border:1px solid var(--line);border-radius:11px;box-shadow:0 8px 24px rgba(56,59,69,.14);z-index:30;overflow:hidden}
@@ -1554,6 +1572,7 @@ body{font-variant-numeric:tabular-nums}
           <article data-page-node-id="toSQyfTgP9eqvkBFDAyZQM" class="panel habit-panel"><div data-page-node-id="bdw93kkgLgksQipICbIIdM" class="panel-head"><div data-page-node-id="dB8d3ZIIIeaYqrlsCVVB7h"><p data-page-node-id="bKktTEbMGaqAPlQzAQpiQv" class="eyebrow"><!--pnid:os0Znfb4WxzEhxeUiQ8zAX-->连续发生</p><h2 data-page-node-id="sGCZIrBWDQoXHXiCkxAWEC"><!--pnid:GHEqAK98xVHy900lR4AaKV-->习惯打卡</h2></div><button data-page-node-id="DjNt3b7t9xWklgGpcv2f97" class="text-btn" data-nav="habits"><!--pnid:RXOvSixKPuPE4k6WQnmckj-->管理</button></div><div data-page-node-id="D3mB5lzAtA1p4MzjCDNnqn" class="habit-stack" id="dashboardHabits"></div></article>
           <article class="panel span-2 travel-upcoming" id="travelUpcoming" hidden><div class="panel-head"><div><p class="eyebrow">即将出行</p><h2>准备好的旅程</h2></div><button class="text-btn" data-nav="travel">全部计划</button></div><div class="clean-list" id="travelUpcomingList"></div></article>
           <article class="panel span-2" id="nextUpPanel" hidden><div class="panel-head"><div><p class="eyebrow">接下来</p><h2 id="nextUpTitle"></h2></div><button class="text-btn" data-nav="planner">查看全部</button></div><p class="nextup-meta" id="nextUpMeta"></p></article>
+          <article class="panel span-2" id="periodUpPanel" hidden><div class="panel-head"><div><p class="eyebrow">经期提醒</p><h2 id="periodUpTitle"></h2></div><button class="text-btn" data-nav="period">经期记录</button></div><p class="nextup-meta" id="periodUpMeta"></p></article>
           <article class="panel span-2" id="recapPanel">
             <div class="panel-head">
               <div><p class="eyebrow">今日小结</p><h2 id="recapHeadline">今天做到了这些</h2></div>
@@ -1646,7 +1665,7 @@ button:not(:disabled):active{transform:scale(.96)}
         <div data-page-node-id="Xp2oXw8y7LwT1n3vaAGbSl" class="habit-layout">
           <article data-page-node-id="MsjQdPdJSl7EeVFm6grYnm" class="panel"><div data-page-node-id="ceJiYoVqaoRXt4bkXHg2Fn" class="panel-head"><div data-page-node-id="dX0F41iJBryPrIf1hlQ99h"><p data-page-node-id="2bKNfpDwSiqpkJQHtheyc6" class="eyebrow"><!--pnid:uFyYso84dytxw3j5PaGvH5-->今天打卡</p><h2 data-page-node-id="WkJsPCbxNtJUVagTZzaP7K"><!--pnid:sPyUlF8KBcEYIlNpuEj9Bi-->完成一点，就算前进</h2></div><div data-page-node-id="w2DabS3eOHYudbpZ8CAAGH" class="panel-actions"><span data-page-node-id="qFmwG68cKev1zxTzSOjchm" class="mini-note"><!--pnid:vhS94nuqK56CNJqnFlUPvZ-->每次点击立即保存</span><button data-page-node-id="G2ZKyqjj9l56zRJMjbq05p" class="btn ghost compact" data-action="open-habit-settings"><svg data-page-node-id="2f5GvafcwC8JkFGIM8KUoC"><use data-page-node-id="kYSE4Dg8iqC4FldmqzvL0D" href="#i-plus"/></svg><!--pnid:sjzMVcjM3j0hVvmnPiNHbL-->新增习惯</button></div></div><div data-page-node-id="o69vej7nGyOCbXtWrOy2LO" class="daily-habits" id="dailyHabitList"></div></article>
           <div data-page-node-id="5RqcnCPnGoDdm6gIWOa7Jg" class="metric-row"><article data-page-node-id="y0cyVJ5lskv8KGHuthq4Gn" class="metric"><span data-page-node-id="P2pErQKsAQm60XQYgybpPh"><!--pnid:yAO6GSBTVTJJnmB20Cpxr3-->今日完成</span><strong data-page-node-id="Q18ST0aHch0qwZmIK8E47K" id="habitsDone"><!--pnid:p2RWInc7EJ8joc0Tp369kR-->0 / 5</strong></article><article data-page-node-id="dDJuvjm0BCpSzS7jfWF3lb" class="metric"><span data-page-node-id="c5pSnaPJhGzRWFzhdafs02"><!--pnid:YsDrAr8tdjAtEMI9ceGy1w-->最佳连续</span><strong data-page-node-id="MPX3uxYl9x8SWSIolytEzu" id="habitsStreak"><!--pnid:K4ZLwIMWvoSUr27xMLb7gh-->0 天</strong></article><article data-page-node-id="YIWDArp1smT03wJ1Iq8T5L" class="metric"><span data-page-node-id="ycjAKOqVZFTuCndei2lhUl"><!--pnid:E4bBE5oA2NosGDp7NL4GYe-->近 30 天完成率</span><strong data-page-node-id="6YgZoQDtysgPLtmbNd60pW" id="habitRate"><!--pnid:RPzoIZwk592zRwBoJEcNWl-->0%</strong></article></div>
-          <article data-page-node-id="5eSSyBEn22aDqcnszD3Pct" class="panel heatmap-panel"><div data-page-node-id="ZDsWkt5w36pWVTL5dNlQtS" class="panel-head"><div data-page-node-id="Lw1PeFWl47bgJpXFaLZNpS"><p data-page-node-id="oPODtmF6HnXfZiMmUN5U9l" class="eyebrow"><!--pnid:LX7Qfm306pKfqltPfNQLyd-->30 天热力图</p><h2 data-page-node-id="Xc6HwAzUJmOw2001bLVnkx"><!--pnid:A9T7KSnVesObdohpUIWpWi-->坚持，是有形状的</h2></div><span data-page-node-id="IzN473lfuTFc9qGsTjE9ip" class="mini-note"><!--pnid:anQf22s6e7fqeAx0VeZzYd-->手机可横向滑动</span></div><div data-page-node-id="CLahIqKfsQFKYhIn8Y0kal" class="heatmap-scroll"><div data-page-node-id="C9FBLsiQjD3DNzeYHIkab3" class="habit-heatmap" id="habitHeatmap"></div></div></article>
+          <article data-page-node-id="5eSSyBEn22aDqcnszD3Pct" class="panel heatmap-panel"><div data-page-node-id="ZDsWkt5w36pWVTL5dNlQtS" class="panel-head"><div data-page-node-id="Lw1PeFWl47bgJpXFaLZNpS"><p data-page-node-id="oPODtmF6HnXfZiMmUN5U9l" class="eyebrow"><!--pnid:LX7Qfm306pKfqltPfNQLyd-->30 天热力图</p><h2 data-page-node-id="Xc6HwAzUJmOw2001bLVnkx"><!--pnid:A9T7KSnVesObdohpUIWpWi-->坚持，是有形状的</h2></div><span data-page-node-id="IzN473lfuTFc9qGsTjE9ip" class="mini-note"><!--pnid:anQf22s6e7fqeAx0VeZzYd-->手机可横向滑动</span></div><div class="heat-nav"><button type="button" class="btn ghost compact" data-action="heat-prev">‹ 更早 30 天</button><span class="mini-note" id="heatNavLabel"></span><button type="button" class="btn ghost compact" data-action="heat-next" id="heatNextBtn">回到近期 ›</button></div><div data-page-node-id="CLahIqKfsQFKYhIn8Y0kal" class="heatmap-scroll"><div data-page-node-id="C9FBLsiQjD3DNzeYHIkab3" class="habit-heatmap" id="habitHeatmap"></div></div></article>
         </div>
       </section>
 
@@ -1989,8 +2008,8 @@ button:not(:disabled):active{transform:scale(.96)}
         <div class="module-layout">
           <article class="panel form-panel">
             <div class="panel-head"><div><p class="eyebrow">进步打卡</p><h2>今天的必做</h2></div>
-              <button type="button" class="btn ghost compact" data-action="progress-all">全部完成</button></div>
-            <p class="pg-sub" id="progressTodayHint">每日必做表来自《每日学习生活计划》· 只统计不打分，断一天不补</p>
+              <span style="display:flex;gap:7px"><button type="button" class="btn ghost compact habit-backfill" data-action="progress-backfill" id="progressBackfillBtn" hidden>补昨日</button><button type="button" class="btn ghost compact" data-action="progress-all">全部完成</button></span></div>
+            <p class="pg-sub" id="progressTodayHint">每日必做表来自《每日学习生活计划》· 只统计不打分 · 忘了打卡可以补昨日</p>
             <div class="pg-list" id="progressTodayList"></div>
             <label class="field"><span>今日备注（可留空，比如哪题答得最差）</span><input id="progressNote" maxlength="120" placeholder="一句话记下今天最大的收获或阻碍"></label>
             <button type="button" class="btn ghost full" data-action="progress-clear">清空今日打卡</button>
@@ -2106,6 +2125,8 @@ button:not(:disabled):active{transform:scale(.96)}
                   <button type="button" class="chip" data-value="水样">水样</button>
                   <button type="button" class="chip" data-value="蛋清样">蛋清样</button>
                 </div>
+                <!-- v196s9：一键带入上次经期的症状与分泌物 -->
+                <button type="button" class="btn ghost compact" data-action="period-reuse-last" style="margin-top:8px">沿用上次（症状+分泌物）</button>
               </fieldset>
 
               <fieldset>
@@ -2179,6 +2200,8 @@ button:not(:disabled):active{transform:scale(.96)}
           <article class="panel">
             <div class="panel-head"><div class="eyebrow">用品统计</div><h2>卫生巾 / 安睡裤用量</h2></div>
             <div id="periodStats" class="period-stats"></div>
+            <!-- v196s8：最近 3 次经期高频症状 -->
+            <div id="periodSymptomStats" style="margin-top:8px"></div>
           </article>
 
           <!-- 情绪统计 -->
@@ -2255,6 +2278,7 @@ button:not(:disabled):active{transform:scale(.96)}
         <div class="panel-head"><div><p class="eyebrow">睡眠记录</p><h2>最近的每一晚</h2></div></div>
         <div class="money-toolbar sleep-toolbar"><div class="money-search"><input type="date" id="sleepDateFrom" aria-label="开始日期"><span class="money-sep">至</span><input type="date" id="sleepDateTo" aria-label="结束日期"><button type="button" class="btn ghost compact" data-action="sleep-search">查询</button><button type="button" class="btn ghost compact" data-action="sleep-search-clear">清除</button></div><div class="filter-chips money-quick" id="sleepRange"><button type="button" class="active" data-sleep-quick="all">全部</button><button type="button" data-sleep-quick="today">今天</button><button type="button" data-sleep-quick="week">近 7 天</button><button type="button" data-sleep-quick="month">本月</button><button type="button" data-sleep-quick="prevmonth">上月</button></div></div>
         <div class="money-summary" id="sleepSummary"></div>
+        <p class="mini-note" id="sleepMoodNote" style="margin:4px 2px 0"></p>
         <div class="record-list" id="sleepList"></div>
         <div class="media-pagination" id="sleepPager"></div>
       </article>
@@ -2500,7 +2524,7 @@ button:not(:disabled):active{transform:scale(.96)}
 (() => {
   'use strict';
 
-  var APP_VERSION = 'v195c'; /* 发布版本号：设置面板可见，用于排查设备缓存旧版 */
+  var APP_VERSION = 'v196s11'; /* 发布版本号：由部署脚本在发布前自动替换为本次版本号，用于排查设备缓存旧版 */
   /* ================= v32 用户认证 =================
    * 设计：访问密码 → SHA256(UID_SALT+password) 派生 userId（确定性 + 跨设备同步）
    * 本地存储 SHA256(PW_SALT+password) 用于验证。两个不同 salt 让 userId 即使公开
@@ -7659,6 +7683,7 @@ var DB_GOODS = 'aOG3tRrdUVmSNkFuy6C0Lp';   /* v155: 旧表 YS9z... 挂在空间�
     document.getElementById('insightText').textContent=completed?'你不是在追赶完美，而是在让好习惯慢慢变得自然。':'规律不是把每天塞满，而是知道什么值得留下。';
     renderTravelUpcoming();
     renderNextUp();
+    renderPeriodHint();
     renderRecap();
   }
 
@@ -7890,15 +7915,20 @@ var DB_GOODS = 'aOG3tRrdUVmSNkFuy6C0Lp';   /* v155: 旧表 YS9z... 挂在空间�
 
   function renderHabits(){
     const today=isoDate(),done=state.habits.filter(h=>habitDone(h)).length,maxStreak=Math.max(0,...state.habits.map(habitBestStreak));
-    const dates=Array.from({length:30},(_,i)=>shiftDate(i-29));let completedCells=0;
-    state.habits.forEach(h=>dates.forEach(d=>{if(habitDone(h,d))completedCells++;}));
+    const _off=Math.max(0,Math.min(5,Number(state._heatOffset)||0));   /* v196s9：热力图回看，0=最近30天，最多回看 180 天 */
+    const dates=Array.from({length:30},(_,i)=>shiftDate(i-29-_off*30));let completedCells=0;
+    state.habits.forEach(h=>{for(let _i=0;_i<30;_i++){if(habitDone(h,shiftDate(_i-29)))completedCells++;}});
     document.getElementById('habitsDone').textContent=`${done} / ${state.habits.length}`;document.getElementById('habitsStreak').textContent=`${maxStreak} 天`;document.getElementById('habitRate').textContent=state.habits.length?`${Math.round(completedCells/(state.habits.length*30)*100)}%`:'0%';
     document.getElementById('dailyHabitList').innerHTML=state.habits.slice().sort((a,b)=>{const ad=habitDone(a)?1:0,bd=habitDone(b)?1:0;return ad-bd||String(a.name||'').localeCompare(String(b.name||''),'zh');}).map(h=>{const value=Number(h.entries?.[today]||0),isDone=habitDone(h),pulse=!isDone&&new Date().getHours()>=20,isBuiltIn=HABIT_DEFS.some(def=>def.key===h.key)||h.sample,hdef=HABIT_DEFS.find(d=>d.key===h.key),unit=h.type==='check'?localizedHtml('次'):hdef?escapeHtml(resolveHabitUnit(hdef)):isBuiltIn?localizedHtml(h.unit):userHtml(h.unit);const _yd=shiftDate(-1),_yNeed=!h.sample&&Number(h.entries?.[_yd]||0)<Number(h.target||1);let control='';if(h.type==='counter')control=`<div class="counter-control"><button data-action="habit-minus" data-id="${h.id}">${icon('i-minus')}</button><strong>${value}</strong><button data-action="habit-plus" data-id="${h.id}">${icon('i-plus')}</button></div>`;else if(h.type==='number')control=`<div class="sleep-control"><input data-action="habit-number" data-id="${h.id}" type="number" min="0" max="9999" step="0.1" value="${value||''}" placeholder="0"><span>${unit}</span></div>`;else control=`<button class="habit-check ${isDone?'checked':''}" data-action="habit-toggle" data-id="${h.id}">${isDone?icon('i-check'):''}</button>`;return`<div class="daily-habit ${isDone?'done':''} ${pulse?'pulse':''}"><button class="habit-card-delete" data-action="delete-habit-custom" data-id="${h.id}" aria-label="${t('删除习惯')}">${icon('i-trash')}</button><div><h3>${habitNameHtml(h)}</h3><p>${LANG==='en'?`Target ${h.target} ${unit} · ${habitStreak(h)}-day streak`:`目标 ${h.target} ${unit} · 连续 ${habitStreak(h)} 天`}</p></div><div class="habit-action"><span class="habit-state">${t(isDone?'已完成':'待完成')}</span>${_yNeed?`<button class="habit-backfill" data-action="habit-backfill" data-id="${h.id}">补昨日</button>`:''}${control}</div></div>`;}).join('');
     /* v48 对齐修复：dates[i] = shiftDate(i-29)，故该列"距今天数"= 29-i。
      * 旧公式 Math.round(28-i*26/25) 与真实偏移整体错一位且未锚定到今天，导致表头与格子对不上。
      * 现在每 5 列标一次、从最右(今天)向左对齐，今天显示"今"。 */
-    const header=`<div class="heatmap-header"><span></span>${dates.map((d,i)=>{const ago=29-i;return`<span${ago===0?' class="heat-today"':''}>${ago%5===0?(ago===0?t('今'):String(ago)):''}</span>`;}).join('')}</div>`;
+    const header=`<div class="heatmap-header"><span></span>${dates.map((d,i)=>{const ago=29-i;return`<span${ago===0&&_off===0?' class="heat-today"':''}>${ago%5===0?(ago===0&&_off===0?t('今'):String(ago)):''}</span>`;}).join('')}</div>`;
     document.getElementById('habitHeatmap').innerHTML=header+state.habits.map(h=>`<div class="heatmap-row"><span class="heatmap-name">${habitNameHtml(h)}<i class="streak-badge">${LANG==='en'?`${habitBestStreak(h)} days`:`${habitBestStreak(h)} 天`}</i></span>${dates.map(date=>{const value=Number(h.entries?.[date]||0);return`<span class="heat-cell ${habitDone(h,date)?'done':value?'partial':''}" title="${date}${LANG==='en'?': ':'：'}${value||t('未完成')}"></span>`;}).join('')}</div>`).join('');
+    /* v196s9：回看导航标签 */
+    const _hn=document.getElementById('heatNavLabel'),_hb=document.getElementById('heatNextBtn');
+    if(_hn)_hn.textContent=_off===0?(LANG==='en'?'Last 30 days':'最近 30 天'):(dates[29]+' ~ '+dates[0]);
+    if(_hb)_hb.disabled=_off===0;
   }
 
   function fitnessStats(){
@@ -9826,6 +9856,17 @@ var DB_GOODS = 'aOG3tRrdUVmSNkFuy6C0Lp';   /* v155: 旧表 YS9z... 挂在空间�
       listEl.innerHTML=_pgHtml.length?_pgHtml.join('')
         :'<div class="pg-rest-empty">今天休息，不用打卡、不计入完成率，也不用补。</div>';
     }
+    /* v196s10：补昨日——昨天是执行日且有漏项时显示按钮，一键补齐 */
+    var _bfBtn=document.getElementById('progressBackfillBtn');
+    if(_bfBtn){
+      var _yd=shiftDate(-1), _yMiss=0;
+      if(!_pgIsRest(_yd) && _pgDayIndex(_yd)>=1){
+        var _ySt=_pgStats(_yd);
+        _yMiss=_ySt.total-_ySt.done;
+      }
+      _bfBtn.hidden=!_yMiss;
+      _bfBtn.textContent=LANG==='en'?('Backfill '+_yMiss+' missed'):('补昨日 · 漏'+_yMiss+'项');
+    }
     var idx=_pgDayIndex(today);
     var curW=Math.max(1,Math.min(PROGRESS_STAGES.filter(function(x){return x.w>0;}).length,Math.ceil(Math.max(idx,1)/7)));
     var hintEl=document.getElementById('progressTodayHint');
@@ -9936,6 +9977,27 @@ var DB_GOODS = 'aOG3tRrdUVmSNkFuy6C0Lp';   /* v155: 旧表 YS9z... 挂在空间�
     if(_spEl)_spEl.innerHTML=_tp>1?('<button data-action="sleep-prev" '+(_pg<=1?'disabled':'')+'>'+(LANG==='en'?'Prev':'上一页')+'</button>'
       +'<span>'+(LANG==='en'?('Page '+_pg+' / '+_tp+' · '+_rows.length+' nights'):('第 '+_pg+' / '+_tp+' 页 · 共 '+_rows.length+' 晚'))+'</span>'
       +'<button data-action="sleep-next" '+(_pg>=_tp?'disabled':'')+'>'+(LANG==='en'?'Next':'下一页')+'</button>'):'';
+    /* v196s9：睡眠与次日情绪对照——睡不足 6h 的第二天心情 vs 睡够时（各至少 3 个样本才显示） */
+    var _smEl=document.getElementById('sleepMoodNote');
+    if(_smEl){
+      try{
+        var _mbd=_moodByDateMap(),_short=[],_good=[];
+        (all||[]).forEach(function(r){
+          var mins=_sleepMetrics(r).asleep;
+          if(!(mins>0))return;
+          var mv=_mbd[r.date];   /* date=醒来那天，当天心情即受这一晚影响 */
+          if(mv==null)return;
+          (mins<360?_short:_good).push(mv);
+        });
+        if(_short.length>=3&&_good.length>=3){
+          var _a1=_short.reduce(function(x,y){return x+y;},0)/_short.length;
+          var _a2=_good.reduce(function(x,y){return x+y;},0)/_good.length;
+          _smEl.textContent=(LANG==='en'
+            ?('After <6h sleep, next-day mood avg '+_a1.toFixed(1)+'/5 ('+_short.length+') vs well-slept '+_a2.toFixed(1)+'/5 ('+_good.length+')')
+            :('睡不足 6 小时的第二天，心情平均 '+_a1.toFixed(1)+'/5（'+_short.length+' 次）；睡够时 '+_a2.toFixed(1)+'/5（'+_good.length+' 次）'));
+        } else _smEl.textContent='';
+      }catch(e){ _smEl.textContent=''; }
+    }
     if(!list.length){
       if(metEl)metEl.innerHTML='';
       if(stEl)stEl.innerHTML='';
@@ -10008,6 +10070,11 @@ var DB_GOODS = 'aOG3tRrdUVmSNkFuy6C0Lp';   /* v155: 旧表 YS9z... 挂在空间�
     const first=new Date(y,mo-1,1),daysIn=new Date(y,mo,0).getDate(),lead=first.getDay();
     const records=sortedRecords('mood');
     const byDate={};records.forEach(r=>{byDate[r.date]=(byDate[r.date]||[]).concat(r);});
+    /* v196s8：经期日标记（淡红底）——设了 PIN 且未解锁时不显示，防经期信息外泄 */
+    const _pdays={};
+    if(_periodVisible()){
+      try{ analyzePeriod(state.records||[]).cyclesExpanded.forEach(function(c){(c.days||[]).forEach(function(d){_pdays[d.date]=true;});}); }catch(e){}
+    }
     document.getElementById('moodCalTitle').textContent=`${y} 年 ${mo} 月`;
     const weekdayEn=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],weekdayZh=['日','一','二','三','四','五','六'];
     const wd=(LANG==='en'?weekdayEn:weekdayZh).map(d=>`<div class="cal-weekday">${d}</div>`).join('');
@@ -10018,7 +10085,8 @@ var DB_GOODS = 'aOG3tRrdUVmSNkFuy6C0Lp';   /* v155: 旧表 YS9z... 挂在空间�
       const isToday=ds===today,hasMood=list.length>0;
       const ics=hasMood?list.slice(0,2).map(r=>`<span class="mood-ic">${moodRecordEmoji(r)}</span>`).join(''):'';
       const isSel=state.settings.moodSelDate===ds;
-      cells+=`<div class="cal-cell ${hasMood?'has-mood':''} ${isToday?'today':''} ${isSel?'sel':''}" data-date="${ds}" data-action="mood-day" data-date2="${ds}"><span class="day-num">${d}</span>${ics}${list.length>2?`<span class="mood-more">+${list.length-2}</span>`:''}</div>`;
+      const _isp=_pdays[ds];
+      cells+=`<div class="cal-cell ${hasMood?'has-mood':''} ${isToday?'today':''} ${isSel?'sel':''} ${_isp?'is-period':''}" data-date="${ds}" data-action="mood-day" data-date2="${ds}" ${_isp?'title="经期日"':''}><span class="day-num">${d}</span>${ics}${list.length>2?`<span class="mood-more">+${list.length-2}</span>`:''}</div>`;
     }
     el.innerHTML=wd+cells;
     renderMoodDayDetail();
@@ -10314,6 +10382,22 @@ var DB_GOODS = 'aOG3tRrdUVmSNkFuy6C0Lp';   /* v155: 旧表 YS9z... 挂在空间�
     }
     return {records:records, starts:starts, cycles:cycles, recentCycles:recent, avgCycle:avgCycle, avgPeriod:avgPeriod, periodLens:periodLens, periodEnds:periodEnds, cyclesExpanded:cyclesExpanded, lastStart:lastStart, currentPhase:phase, phaseInfo:phaseInfo, phaseDay:phaseDay, dayOfCycle:dayOfCycle, nextPredicted:nextPredicted, phaseNote:phaseNote};
   }
+  /* v196s8：阶段情绪合并取数——经期表单心情(0~10)优先，缺省日用日常心情(1~5)换算 (s-1)*2.5 */
+  function _moodByDateMap(){
+    var m={};
+    (state.records||[]).forEach(function(r){if(r.type==='mood'&&r.data&&Number(r.data.score)>0)m[r.date]=Number(r.data.score);});
+    return m;
+  }
+  function _moodValForDate(dateStr,mbd){
+    var rec=(state.records||[]).find(function(r){return r.type==='period'&&r.date===dateStr;});
+    var v=(rec && rec.data && rec.data.moodScore!=null && rec.data.moodScore!=='' && rec.data.moodScore!==undefined)?Number(rec.data.moodScore):null;
+    if(v==null && mbd && mbd[dateStr]!=null) v=(mbd[dateStr]-1)*2.5;
+    return v;
+  }
+  /* v196s8：经期数据对外可见性（隐私锁边界）——没设 PIN 视为不设防；设了 PIN 且未解锁，经期信息绝不外泄到经期页之外 */
+  function _periodVisible(){
+    try{ return !periodPinExists() || periodUnlocked(); }catch(e){ return false; }
+  }
 
     /* v196：经期预测 hero 底色随星期色系（浅粉彩+墨字），与首页每日签呼应 */
   function _periodHeroTint(el){
@@ -10454,6 +10538,7 @@ var DB_GOODS = 'aOG3tRrdUVmSNkFuy6C0Lp';   /* v155: 旧表 YS9z... 挂在空间�
     var histEl=document.getElementById('periodHistory');
     var historyHtml='';
     var _pastCyc=[];
+    var _mbdHist=_moodByDateMap();   /* v196s8：历史卡心情均值取数 */
     if(a.cyclesExpanded && a.cyclesExpanded.length){
       a.cyclesExpanded.forEach(function(cyc,ci){
         if(!cyc || !cyc.startDate) return;
@@ -10480,6 +10565,17 @@ var DB_GOODS = 'aOG3tRrdUVmSNkFuy6C0Lp';   /* v155: 旧表 YS9z... 挂在空间�
         if(cycleLen){ historyHtml+=' / '+cycleLen+' 天周期'; }
         historyHtml+='</span>';
         historyHtml+='<span class="pads">'+(pads||0)+' 片用品</span>';
+        /* v196s8：本周期日常心情均值（整个周期 start→下次开始前一天/今天） */
+        (function(){
+          var _nxt=a.cyclesExpanded[idx+1]?a.cyclesExpanded[idx+1].startDate:null;
+          var _ce=_nxt?shiftDate(-1,new Date(_nxt)):isoDate();
+          var _ms=[];
+          for(var _d=new Date(cyc.startDate+'T00:00:00');_d<=new Date(_ce+'T00:00:00');_d.setDate(_d.getDate()+1)){
+            var _mv=_moodValForDate(isoDate(_d),_mbdHist);
+            if(_mv!=null)_ms.push(_mv);
+          }
+          if(_ms.length) historyHtml+='<span class="pads">心情均值 '+( _ms.reduce(function(x,y){return x+y;},0)/_ms.length).toFixed(1)+' · '+_ms.length+' 条</span>';
+        })();
         historyHtml+='</div></div>';
         historyHtml+='<button class="expand-btn" data-action="toggle-cycle" data-cycle-idx="'+idx+'" aria-label="展开每日详情" aria-expanded="false"><svg viewBox="0 0 24 24" width="14" height="14"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';
         historyHtml+='</div>';
@@ -10530,16 +10626,35 @@ var DB_GOODS = 'aOG3tRrdUVmSNkFuy6C0Lp';   /* v155: 旧表 YS9z... 挂在空间�
       +'<div class="stat-card"><span>累计</span><b>'+allPad+'</b>片卫生巾 · '+allNight+'条安睡裤</div>'
       +'<div class="stat-card"><span>本次经期</span><b>'+curPeriodLen+'</b>天</div>';
 
-    /* 情绪统计（按阶段） */
+    /* v196s8：最近 3 次经期高频症状（按天计数，取 TOP3） */
+    var symEl=document.getElementById('periodSymptomStats');
+    if(symEl){
+      var _scnt={};
+      (a.cyclesExpanded||[]).slice(-3).forEach(function(cyc){
+        (state.records||[]).forEach(function(r){
+          if(r.type!=='period'||r.date<cyc.startDate||r.date>cyc.endDate)return;
+          (r.data.symptoms||[]).forEach(function(s){if(s)_scnt[s]=(_scnt[s]||0)+1;});
+        });
+      });
+      var _stop=Object.keys(_scnt).sort(function(x,y){return _scnt[y]-_scnt[x]||x.localeCompare(y);}).slice(0,3);
+      symEl.innerHTML=_stop.length?'<div class="stat-card"><span>近 3 次经期高频症状</span><b>'+_stop.map(function(s){return escapeHtml(s)+' '+_scnt[s]+' 天';}).join(' · ')+'</b></div>':'';
+    }
+
+    /* 情绪统计（按阶段）——v196s7：经期心情(0~10)优先；当天没填则取日常心情模块分数(1~5)换算 10 分制并入 */
     var moodEl=document.getElementById('periodMoodStats');
     var moodHtml='';
+    var _moodByDate={};
+    state.records.forEach(function(r){if(r.type==='mood'&&r.data&&Number(r.data.score)>0)_moodByDate[r.date]=Number(r.data.score);});
+    var _moodSrcUsed=0;
     PERIOD_PHASES.forEach(function(p){
       var phaseRecords=[];
       a.starts.forEach(function(s,si){
         var startD=s;
-        var endD=(a.periodEnds&&a.periodEnds[si])?a.periodEnds[si]:isoDate();
+        var nextStart=a.starts[si+1]||null;
+        /* v196s7：枚举整个周期（到下次开始前一天/今天），修复原逻辑只遍历经期日导致卵泡期/排卵期/黄体期永远 0 条 */
+        var cycleEnd=nextStart?shiftDate(-1,new Date(nextStart)):isoDate();
         var darr=[];
-        for(var d=new Date(startD);d<=new Date(endD);d.setDate(d.getDate()+1)){ darr.push(isoDate(d)); }
+        for(var d=new Date(startD);d<=new Date(cycleEnd);d.setDate(d.getDate()+1)){ darr.push(isoDate(d)); }
         var phaseKey='menstrual';
         var avgC=a.avgCycle, avgP=a.avgPeriod;
         var ovDay=avgC-14;
@@ -10551,9 +10666,9 @@ var DB_GOODS = 'aOG3tRrdUVmSNkFuy6C0Lp';   /* v155: 旧表 YS9z... 挂在空间�
           else phaseKey='luteal';
           if(phaseKey===p.key){
             var rec=state.records.find(function(r){return r.type==='period'&&r.date===dateStr;});
-            if(rec && rec.data && rec.data.moodScore!=null && rec.data.moodScore!=='' && rec.data.moodScore!==undefined){
-              phaseRecords.push(Number(rec.data.moodScore));
-            }
+            var v=(rec && rec.data && rec.data.moodScore!=null && rec.data.moodScore!=='' && rec.data.moodScore!==undefined)?Number(rec.data.moodScore):null;
+            if(v==null && _moodByDate[dateStr]!=null){ v=(_moodByDate[dateStr]-1)*2.5; _moodSrcUsed++; }
+            if(v!=null) phaseRecords.push(v);
           }
         });
       });
@@ -10565,6 +10680,7 @@ var DB_GOODS = 'aOG3tRrdUVmSNkFuy6C0Lp';   /* v155: 旧表 YS9z... 挂在空间�
       moodHtml+='<small>'+p.label+' · '+phaseRecords.length+' 条</small>';
       moodHtml+='</div>';
     });
+    if(_moodSrcUsed>0) moodHtml+='<div style="grid-column:1/-1;font-size:11px;color:var(--muted);margin-top:2px">已并入日常心情 '+_moodSrcUsed+' 条（1~5 分换算为 10 分制）</div>';
     moodEl.innerHTML=moodHtml;
 
     /* 渲染表单状态（state._periodForm → DOM） */
@@ -12896,6 +13012,7 @@ function resetMediaCover(){pendingMediaCover='';const input=document.getElementB
       if(type==='money-search-clear'){state.settings.moneyFrom='';state.settings.moneyTo='';state.settings.moneyPage=1;saveState();renderMoney();}
       if(type==='note-rank-more'){state._noteRankExpanded=!state._noteRankExpanded;renderMoneyNoteRank();}
       if(type==='progress-toggle'){var _pgn=action.dataset.name;if(!_pgn)return;var _pgr=_pgRec(isoDate(),true);if(_pgr.done[_pgn])delete _pgr.done[_pgn];else _pgr.done[_pgn]=true;_pgr.at=Date.now();saveState();renderProgress();return;}
+      if(type==='progress-backfill'){var _yds=shiftDate(-1);if(_pgIsRest(_yds)){toast('昨天是休息日，不用补');return;}var _yItems=_pgItemsFor(_yds),_yr=_pgRec(_yds,true),_mn=0;_yItems.forEach(function(it){if(!_yr.done[it.name]){_yr.done[it.name]=true;_mn++;}});if(!_mn){toast('昨天没有漏项');return;}_yr.at=Date.now();saveState();renderProgress();toast('已补上昨天 '+_mn+' 项打卡');return;}
       if(type==='progress-all'){var _pgi=_pgItemsFor(isoDate());if(!_pgi.length){toast('今天是休息日，不用打卡');return;}var _pga=_pgRec(isoDate(),true);var _allDone=_pgi.every(function(it){return !!_pga.done[it.name];});_pgi.forEach(function(it){if(_allDone)delete _pga.done[it.name];else _pga.done[it.name]=true;});_pga.at=Date.now();saveState();renderProgress();if(!_allDone){try{celebrate();}catch(e){}}toast(_allDone?'已取消今日全部打卡':'今日全部完成');return;}
       if(type==='progress-clear'){showConfirm({title:'清空今日打卡',message:'将清空今天的打卡与复盘，其他日期不受影响。',confirmText:'确认清空',cancelText:'取消',danger:true,onConfirm:function(ok){if(!ok)return;var _pcr=_pgRec(isoDate(),true);_pcr.done={};_pcr.note='';_pcr.at=Date.now();saveState();renderProgress();toast('今日打卡已清空');}});return;}
       if(type==='progress-reset'){showConfirm({title:'重置打卡数据',message:'将清空所有日期的打卡与复盘记录（本机与云端一起），并把计划开始日恢复为 '+PROGRESS_DEFAULT_START+'、休息日恢复为「周末双休」。清空后无法恢复。',confirmText:'确认重置',cancelText:'取消',danger:true,onConfirm:function(ok){if(!ok)return;_pgResetAll();toast('打卡数据已重置为计划初始状态');}});return;}
@@ -12914,6 +13031,23 @@ function resetMediaCover(){pendingMediaCover='';const input=document.getElementB
       if(type==='mood-next'){state.settings.moodPage=Number(state.settings.moodPage||1)+1;saveState();renderMoodTimeline();}
       if(type==='mood-cal-prev'){const ym=state._moodCalYM||isoDate().slice(0,7),d=new Date(Number(ym.slice(0,4)),Number(ym.slice(5,7))-2,1);state._moodCalYM=`${d.getFullYear()}-${_pad2(d.getMonth()+1)}`;renderMoodCalendar();}
       if(type==='mood-cal-next'){const ym=state._moodCalYM||isoDate().slice(0,7),d=new Date(Number(ym.slice(0,4)),Number(ym.slice(5,7)),1);state._moodCalYM=`${d.getFullYear()}-${_pad2(d.getMonth()+1)}`;renderMoodCalendar();}
+      if(type==='heat-prev'){state._heatOffset=Math.min(5,(Number(state._heatOffset)||0)+1);renderHabits();}
+      if(type==='heat-next'){state._heatOffset=Math.max(0,(Number(state._heatOffset)||0)-1);renderHabits();}
+      /* v196s9：沿用上次经期症状与分泌物 */
+      if(type==='period-reuse-last'){
+        var _last=null;
+        (state.records||[]).forEach(function(r){
+          if(r.type!=='period'||r.date>=isoDate())return;
+          var has=((r.data.symptoms||[]).length||r.data.discharge)?true:false;
+          if(has&&(!_last||r.date>_last.date))_last=r;
+        });
+        if(!_last){toast('还没有带症状或分泌物的经期记录');return;}
+        if(!state._periodForm)state._periodForm={};
+        state._periodForm.symptoms=(_last.data.symptoms||[]).slice();
+        state._periodForm.discharge=_last.data.discharge||'';
+        renderPeriod();
+        toast('已带入 '+_last.date+' 的症状与分泌物，可继续修改');
+      }
       if(type==='mood-emoji'){state.settings._moodEmoji=action.dataset.emoji;renderMood();const btn=document.getElementById('moodCustomEmoji');if(btn)btn.value='';toast('已选 '+(action.dataset.emoji||''));}
       if(type==='mood-pick-custom'){const inp=document.getElementById('moodCustomEmoji');if(!inp)return;const v=(inp.value||'').trim();if(!v)return toast('请输入一个表情');const first=[...v][0];state.settings._moodEmoji=first;renderMood();toast('已选 '+(first||''));}
       if(type==='mood-day'){const ds=action.dataset.date2||action.dataset.date;if(!ds)return;state.settings.moodSelDate=(state.settings.moodSelDate===ds?'':ds);saveState();renderMoodCalendar();}
@@ -13857,9 +13991,40 @@ document.getElementById('budgetInput').addEventListener('change',e=>{state.setti
     if (pick.data.remind) bits.push('已设提醒');
     document.getElementById('nextUpMeta').textContent = bits.join(' · ') + (isOver ? ' · 建议完成或改期' : '');
   }
+  /* v196s8：首页经期临近提醒——经期中显示「经期第 N 天」；下次经期 ≤7 天显示倒计时。
+   * 隐私：设了 PIN 且未解锁时绝不显示（经期信息不外泄到首页）。 */
+  function renderPeriodHint(){
+    var panel = document.getElementById('periodUpPanel'); if (!panel) return;
+    if (!_periodVisible()){ panel.hidden = true; return; }
+    try{
+      var a = analyzePeriod(state.records || []);
+      var today = isoDate();
+      var inDay = null;
+      (a.cyclesExpanded || []).forEach(function(c){ (c.days || []).forEach(function(d){ if (d.date === today) inDay = d; }); });
+      if (inDay && a.lastStart){
+        document.getElementById('periodUpTitle').textContent = '经期第 ' + (daysBetween(a.lastStart, today) + 1) + ' 天';
+        document.getElementById('periodUpMeta').textContent = '注意保暖、多休息，少生冷。';
+        panel.hidden = false; return;
+      }
+      if (a.nextPredicted){
+        var dtn = daysBetween(today, a.nextPredicted);
+        if (dtn === 0){
+          document.getElementById('periodUpTitle').textContent = '经期预计今天开始';
+          document.getElementById('periodUpMeta').textContent = '提前准备好用品，留意身体信号。';
+          panel.hidden = false; return;
+        }
+        if (dtn > 0 && dtn <= 7){
+          document.getElementById('periodUpTitle').textContent = '下次经期还有 ' + dtn + ' 天';
+          document.getElementById('periodUpMeta').textContent = '预计 ' + a.nextPredicted + ' 到（基于最近周期推算，仅供参考）。';
+          panel.hidden = false; return;
+        }
+      }
+    }catch(e){}
+    panel.hidden = true;
+  }
   /* v189: 深色模式偏好变化后选择器回显（回显逻辑在 openBrandSettings 内） */
   try{if(window.__TESTING__){window.__appTest={renderAll:renderAll,renderDailyCard:renderDailyCard,applySkin:applySkin,pomoFinish:pomoFinish,mergeShopping:mergeShopping,mergeStorage:mergeStorage,saveFailHint:saveFailHint,renderAnnual:renderAnnual,state:state,shiftDate:shiftDate,renderProgress:renderProgress,PROGRESS_ITEMS:PROGRESS_ITEMS,_pgIsRest:_pgIsRest,_pgRestMode:_pgRestMode,_pgItemsFor:_pgItemsFor,_pgStreak:_pgStreak,mergeProgressDays:mergeProgressDays,_pgStats:_pgStats,_pgDayIndex:_pgDayIndex,_pgRec:_pgRec,_pgResetAll:_pgResetAll,renderMoney:renderMoney,renderFitness:renderFitness,renderMoneyPie:renderMoneyPie,renderMoodCalendar:renderMoodCalendar,renderModuleInsights:renderModuleInsights,_miSet:_miSet,_miMoney:_miMoney,_miHabits:_miHabits,_miFitness:_miFitness,_miSleep:_miSleep,_miStudy:_miStudy,_miPlanner:_miPlanner,_miHome:_miHome,_miDiet:_miDiet,_miStorage:_miStorage,_miPayback:_miPayback,empty:empty,storageIcon:storageIcon,_pickMediaCover:_pickMediaCover,_isHttpUrl:_isHttpUrl,_coverInitial:_coverInitial,_coverPalette:_coverPalette,_autoCoverHtml:_autoCoverHtml,renderStorage:renderStorage,mergeMedia:mergeMedia,switchView:switchView,renderPeriod:renderPeriod,analyzePeriod:analyzePeriod,mergePeriod:mergePeriod,_periodResetForm:_periodResetForm,periodUnlocked:periodUnlocked,periodLock:periodLock,periodMarkUnlocked:periodMarkUnlocked,periodPinExists:periodPinExists,periodHashPin:periodHashPin,addRecord:addRecord,habitArchiveSweep:habitArchiveSweep,plannerSweep:plannerSweep,dataSlimSweep:dataSlimSweep,plannerEditOpen:plannerEditOpen,updateRemotePlan:updateRemotePlan,dbAdd:dbAdd,dbFetchAll:dbFetchAll,pullAllRemote:pullAllRemote,applySettingsSync:applySettingsSync,mergeRemoteHabits:mergeRemoteHabits,mergePlan:mergePlan,mergeWear:mergeWear,mergeWardrobe:mergeWardrobe,WR_CATS:WR_CATS,_dbQueryGap:function(){return _dbQueryMinGap;},_dbFailToastReset:function(){_dbFailToastLast='';_dbFailToastAt={};},lastDbWriteErrGet:function(){return lastDbWriteErr||'';},quickSyncHabitHealth:quickSyncHabitHealth,fetchHabitsSmart:fetchHabitsSmart,_habitLocalDays:_habitLocalDays,_habitBackfillCutoff:_habitBackfillCutoff,_habitPendingLive:_habitPendingLive,setForceFull:function(v){_forceFullPull=!!v;},_pullInFlightGet:function(){return _pullInFlight;},state_auth:state_auth,authHash:authHash,authUserId:authUserId,authInviteMatch:authInviteMatch,authVerifyInvite:authVerifyInvite,authInviteDigest:authInviteDigest,AUTH_INVITE_HASH:AUTH_INVITE_HASH,_rowOwnsBy:_rowOwnsBy,readMetaClearAt:readMetaClearAt,authPwHash:authPwHash,authLoadStored:authLoadStored,authClearStored:authClearStored,authInit:authInit,authUnlockComplete:authUnlockComplete,authLockApp:authLockApp,AUTH_PW_SALT:AUTH_PW_SALT,AUTH_UID_SALT:AUTH_UID_SALT,AUTH_STORAGE_KEY:AUTH_STORAGE_KEY,AUTH_SESSION_KEY:AUTH_SESSION_KEY,AUTH_MAX_ATTEMPTS:AUTH_MAX_ATTEMPTS,AUTH_LOCK_MS:AUTH_LOCK_MS,_authGetRowUserId:_authGetRowUserId,_buildTimelineEvents:_buildTimelineEvents,_archiveInRange:_archiveInRange,_clockLabel:_clockLabel,_archiveItemHtml:_archiveItemHtml,renderArchive:renderArchive,_archiveOpenDay:_archiveOpenDay,plannerPrioRank:plannerPrioRank,sortPlannerByPriority:sortPlannerByPriority,renderPlanner:renderPlanner,renderQuadrant:renderQuadrant,rolloverWeeklyPlan:rolloverWeeklyPlan,isoWeekStart:isoWeekStart,_archCursor:_archCursor,_archiveStep:_archiveStep,_archiveGoto:_archiveGoto,renderArchiveNav:renderArchiveNav,_cdNextOccur:_cdNextOccur,_cdBuiltin:_cdBuiltin,_cdDaysTo:_cdDaysTo,_cdLunarToSolar:_cdLunarToSolar,_cdNthWeekday:_cdNthWeekday,_cdWeekday:_cdWeekday,_cdList:_cdList,_cdMergeList:_cdMergeList,addCountdown:addCountdown,deleteCountdown:deleteCountdown,renderCountdown:renderCountdown,CD_LUNAR_FESTIVALS:CD_LUNAR_FESTIVALS,CD_SOLAR_FESTIVALS:CD_SOLAR_FESTIVALS,solarLunar:solarLunar,renderStorageLocFilters:renderStorageLocFilters,renderStorageLocGroups:renderStorageLocGroups,renderPomo:renderPomo,pomoReset:pomoReset,saveState:saveState,_archiveCloseDay:_archiveCloseDay,_archiveDayItemsHtml:_archiveDayItemsHtml,_archiveDayTitle:_archiveDayTitle,_archByDate:function(){return _ARCH_BY_DATE;},_archiveWeekHtml:_archiveWeekHtml,analyzePlannerRepeats:analyzePlannerRepeats,renderPlannerRepeats:renderPlannerRepeats,maybeAutoNextRepeat:maybeAutoNextRepeat,pomoSetLen:pomoSetLen,_pomo:_pomo,_archiveMonthHtml:_archiveMonthHtml,_archiveYearHtml:_archiveYearHtml,mergeRemoteUsage:mergeRemoteUsage,stripSampleData:stripSampleData,snapshotBuild:snapshotBuild,settingsSnapshot:settingsSnapshot,mergeStorage:mergeStorage,renderDiet:renderDiet,renderStorageOverview:renderStorageOverview,habitStreak:habitStreak,habitDone:habitDone,renderHabits:renderHabits,renderMoodTimeline:renderMoodTimeline,setStorageSearch:function(v){_storageSearch=v;},getStorageSearch:function(){return _storageSearch;},clearPeriodHistoryLocal:clearPeriodHistoryLocal,readPeriodClearMarker:readPeriodClearMarker,writePeriodClearMarker:writePeriodClearMarker,dbFetchAllRaw:dbFetchAllRaw,cloudCollectUserIds:cloudCollectUserIds,authSwitchToCloudEnter:authSwitchToCloudEnter,runHealthCheck:runHealthCheck,retagCloudToCurrentUser:retagCloudToCurrentUser,DIAG_TABLES:DIAG_TABLES,getLastDbWriteErr:function(){return lastDbWriteErr;},diagFetchRaw:diagFetchRaw,syncPendingRecords:syncPendingRecords,mergeFitness:mergeFitness,syncFitnessMeasures:syncFitnessMeasures,fitBackfillRuns:function(){return _fitBackfillRuns;},backfillPlannerQuadrant:backfillPlannerQuadrant,createNextRepeat:createNextRepeat,mergePayback:mergePayback,renderPayback:renderPayback,paybackIcon:paybackIcon,addPaybackUse:addPaybackUse,mergeRemoteHabits:mergeRemoteHabits,mergeHabit:mergeHabit,_habitHistorySpan:_habitHistorySpan,dbQueryPage:dbQueryPage,DB_HABIT:DB_HABIT,DB_SLEEP:DB_SLEEP,DB_FITNESS:DB_FITNESS,mergeDietPlans:mergeDietPlans,mergePlan:mergePlan,mergePlanList:mergePlanList,syncPendingDeletes:syncPendingDeletes,enqueuePendingDelete:enqueuePendingDelete,isoDate:isoDate,uid:uid,renderSleep:renderSleep,_dietPlanEatenByRecord:_dietPlanEatenByRecord,renderDietPlan:renderDietPlan,dietTombAdd:dietTombAdd,dietTombClear:dietTombClear,travelPlaceMatch:travelPlaceMatch,travelSeasonMatch:travelSeasonMatch,travelFitDays:travelFitDays,mergeTravelPack:mergeTravelPack,mergeTravelPlays:mergeTravelPlays,mergeTravelItin:mergeTravelItin,mergeTravelPlans:mergeTravelPlans,travelGenerate:travelGenerate,renderTravel:renderTravel,travelById:travelById,travelSoonInfo:travelSoonInfo,renderMeasures:renderMeasures,drawMeasureChart:drawMeasureChart,renderTravelUpcoming:renderTravelUpcoming,travelTombAdd:travelTombAdd,travelTombClear:travelTombClear,renderMood:renderMood,_sleepMetrics:_sleepMetrics,_fmtMin:_fmtMin,_sleepInBed:_sleepInBed,_sleepSeries:_sleepSeries,_sleepAdviceFor:_sleepAdviceFor,renderStorageFrequency:renderStorageFrequency,_bumpUsage:_bumpUsage,renderMoodDayDetail:renderMoodDayDetail,renderMedia:renderMedia,renderDietAI:renderDietAI,renderAppInstall:renderAppInstall,_appStandalone:_appStandalone,_appPlatform:_appPlatform,_appStepsData:_appStepsData,bindAppInstall:bindAppInstall,maybeShowAppTip:maybeShowAppTip,APP_SHARE_URL:APP_SHARE_URL,_appPlatformSet:_appPlatformSet,_appPlatformAuto:_appPlatformAuto,_appPlatformLabel:_appPlatformLabel,_appPlatformKey:_appPlatformKey,_appSelectSync:_appSelectSync,AUTH_INVITE_DEFAULT:AUTH_INVITE_DEFAULT,AUTH_INVITE_STORE_KEY:AUTH_INVITE_STORE_KEY,AUTH_INVITE_OWNER_KEY:AUTH_INVITE_OWNER_KEY,authInviteCurrentCode:authInviteCurrentCode,authInviteIsCustom:authInviteIsCustom,authGenInviteCode:authGenInviteCode,authInviteRender:authInviteRender,authInviteToggle:authInviteToggle,authInviteRegen:authInviteRegen,authInviteReset:authInviteReset,authInviteCopy:authInviteCopy,authInviteClipboard:authInviteClipboard,bindInvitePanel:bindInvitePanel,SNAP_VERSION:SNAP_VERSION,SNAP_INDEX_KEY:SNAP_INDEX_KEY,SNAP_ITEM_PREFIX:SNAP_ITEM_PREFIX,SNAP_LOCAL_BUDGET:SNAP_LOCAL_BUDGET,SNAP_CLOUD_DAYS:SNAP_CLOUD_DAYS,SNAP_META_PREFIX:SNAP_META_PREFIX,snapshotIsEmpty:snapshotIsEmpty,snapshotSaveLocal:snapshotSaveLocal,snapshotSaveCloud:snapshotSaveCloud,snapshotRotateCloud:snapshotRotateCloud,maybeDailySnapshot:maybeDailySnapshot,snapshotList:snapshotList,snapshotLoad:snapshotLoad,restoreDiff:restoreDiff,restoreApply:restoreApply,renderSnapshotPanel:renderSnapshotPanel,snapshotManual:snapshotManual,bindSnapshotPanel:bindSnapshotPanel,snapshotMetaKey:snapshotMetaKey,snapshotEnabled:snapshotEnabled,_snapIndex:_snapIndex,_snapHasDate:_snapHasDate,writeMetaClearAt:writeMetaClearAt,DB_META:DB_META,META_CLEAR_KEY:META_CLEAR_KEY,refreshDb:refreshDb,ONLINE:function(){return ONLINE;},recapMap:recapMap,recapUpsert:recapUpsert,recapEnsure:recapEnsure,recapTick:recapTick,recapBackfill:recapBackfill,buildRecapData:buildRecapData,renderRecap:renderRecap,recapSetView:function(v){_recapView=v;},updateHabit:updateHabit,syncPendingRecords:syncPendingRecords,pushHabit:pushHabit,_iso:isoDate,_habitIdx:function(){return habitRemoteIndex;},_habitTried:function(){return habitSyncTried;},_habitIdsFor:_habitIdsFor,_pend:function(){return _habitPending;}};}}catch(e){}
-try{if(window.__TESTING__){window.__appTest.applyDarkMode=applyDarkMode;window.__appTest.darkModeEnabled=darkModeEnabled;window.__appTest.globalSearchRun=globalSearchRun;window.__appTest.renderNextUp=renderNextUp;}}catch(e){}
+try{if(window.__TESTING__){window.__appTest.applyDarkMode=applyDarkMode;window.__appTest.darkModeEnabled=darkModeEnabled;window.__appTest.globalSearchRun=globalSearchRun;window.__appTest.renderNextUp=renderNextUp;window.__appTest.renderPeriodHint=renderPeriodHint;}}catch(e){}
 })();
 
   </script>
